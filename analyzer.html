@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>떡상 분석기 · 맛있는 친구들</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard Variable', system-ui, sans-serif;
+    background: #0a0a0a; color: #e8e4de;
+    min-height: 100vh; line-height: 1.6;
+  }
+  .noise {
+    position: fixed; inset: 0; opacity: 0.03; pointer-events: none; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .container { position: relative; z-index: 1; max-width: 780px; margin: 0 auto; padding: 48px 24px; }
+  .back {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: #888; font-size: 13px; text-decoration: none;
+    margin-bottom: 24px; padding: 6px 12px;
+    border-radius: 8px; background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: all 0.2s;
+  }
+  .back:hover { color: #ff6b35; border-color: rgba(255,107,53,0.3); }
+  header { margin-bottom: 32px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,107,53,0.1);
+    border: 1px solid rgba(255,107,53,0.25);
+    border-radius: 100px; padding: 6px 16px; margin-bottom: 16px;
+    font-size: 12px; color: #ff6b35; font-weight: 500;
+  }
+  h1 {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(36px, 6vw, 52px);
+    line-height: 1; margin-bottom: 12px;
+    background: linear-gradient(135deg, #fff 0%, #ff6b35 50%, #ffc837 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -1px;
+  }
+  .sub { color: #888; font-size: 15px; }
+  .card {
+    background: rgba(255,255,255,0.03);
+    border: 1.5px solid rgba(255,255,255,0.08);
+    border-radius: 16px; padding: 24px;
+    margin-bottom: 20px;
+  }
+  .label {
+    display: block; font-size: 11px; font-weight: 600;
+    color: #666; text-transform: uppercase;
+    letter-spacing: 2px; margin-bottom: 10px;
+  }
+  .input-row { display: flex; gap: 10px; }
+  input[type="text"] {
+    flex: 1; padding: 14px 16px; font-size: 15px;
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(255,255,255,0.08);
+    border-radius: 12px; color: #e8e4de; outline: none;
+    font-family: inherit; transition: border 0.2s;
+  }
+  input[type="text"]:focus { border-color: #ff6b35; }
+  input::placeholder { color: #555; }
+  button.primary {
+    padding: 14px 24px;
+    background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 50%, #ffc837 100%);
+    color: #0a0a0a; border: none; border-radius: 12px;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    font-family: inherit; white-space: nowrap;
+    transition: opacity 0.2s;
+  }
+  button.primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.primary:hover:not(:disabled) { opacity: 0.9; }
+  .stage {
+    display: none; align-items: center; gap: 10px;
+    margin-top: 16px; font-size: 13px; color: #aaa;
+  }
+  .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,0.15);
+    border-top-color: #ff6b35;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .error {
+    display: none; margin-top: 16px; padding: 12px 14px;
+    background: rgba(255,59,48,0.1);
+    border: 1px solid rgba(255,59,48,0.2);
+    border-radius: 10px; color: #ff6b6b; font-size: 13px;
+  }
+  .video-info {
+    display: none; background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px; padding: 14px;
+    margin-bottom: 20px; gap: 14px; align-items: center;
+  }
+  .video-info img {
+    width: 110px; height: 62px; object-fit: cover; border-radius: 8px;
+  }
+  .video-info .meta { flex: 1; min-width: 0; }
+  .video-info .meta-label {
+    font-size: 11px; color: #ff6b35; margin-bottom: 3px;
+    letter-spacing: 1px; font-weight: 600;
+  }
+  .video-info .meta-title {
+    font-weight: 600; color: #e8e4de;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .result-box {
+    display: none; background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px; padding: 28px; margin-bottom: 20px;
+  }
+  .result-box.viral {
+    background: linear-gradient(135deg, rgba(255,107,53,0.05) 0%, rgba(255,200,55,0.03) 100%);
+    border: 1.5px solid rgba(255,107,53,0.25);
+  }
+  .result-head {
+    display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 18px;
+  }
+  .result-head h2 {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 22px; color: #fff;
+  }
+  .copy-btn {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 6px 12px; border-radius: 8px;
+    font-family: ui-monospace, monospace; font-size: 12px;
+    color: #aaa; cursor: pointer; transition: all 0.2s;
+  }
+  .copy-btn:hover { color: #ff6b35; border-color: rgba(255,107,53,0.3); }
+  .result-content {
+    white-space: pre-wrap; line-height: 1.85;
+    color: #d4d0c8; font-size: 14px;
+  }
+  .cleaned-content {
+    max-height: 360px; overflow-y: auto;
+    color: #aaa; font-size: 13px;
+  }
+  details {
+    display: none; background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 14px; padding: 18px;
+  }
+  summary {
+    cursor: pointer; font-size: 13px; font-weight: 600;
+    color: #888; user-select: none;
+  }
+  summary:hover { color: #ff6b35; }
+  .raw-content {
+    margin-top: 14px; max-height: 280px; overflow-y: auto;
+    font-size: 12px; color: #666; white-space: pre-wrap; line-height: 1.7;
+  }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+  @media (max-width: 600px) {
+    .container { padding: 32px 16px; }
+    .input-row { flex-direction: column; }
+    .card { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="noise"></div>
+
+<div class="container">
+  <a href="/" class="back">← 메인으로</a>
+
+  <header>
+    <div class="badge">📈 VIRAL DECODER</div>
+    <h1>떡상 분석기</h1>
+    <p class="sub">유튜브 링크 붙여넣으면 대본 + 떡상 요인 자동 분석.</p>
+  </header>
+
+  <div class="card">
+    <label class="label">유튜브 링크</label>
+    <div class="input-row">
+      <input id="urlInput" type="text" placeholder="https://www.youtube.com/watch?v=..." />
+      <button class="primary" id="runBtn" onclick="run()">🔥 분석</button>
+    </div>
+    <div id="stage" class="stage">
+      <div class="spinner"></div>
+      <span id="stageText"></span>
+    </div>
+    <div id="errorBox" class="error"></div>
+  </div>
+
+  <div id="videoBox" class="video-info">
+    <img id="thumb" />
+    <div class="meta">
+      <div class="meta-label">ANALYZING</div>
+      <div id="videoTitle" class="meta-title"></div>
+    </div>
+  </div>
+
+  <div id="analysisBox" class="result-box viral">
+    <div class="result-head">
+      <h2>✨ 떡상 분석</h2>
+      <button class="copy-btn" onclick="copyText('analysis', this)">복사</button>
+    </div>
+    <div id="analysis" class="result-content"></div>
+  </div>
+
+  <div id="cleanedBox" class="result-box">
+    <div class="result-head">
+      <h2 style="font-size: 18px;">✏️ 교정된 대본</h2>
+      <button class="copy-btn" onclick="copyText('cleaned', this)">복사</button>
+    </div>
+    <div id="cleaned" class="result-content cleaned-content"></div>
+  </div>
+
+  <details id="rawBox">
+    <summary>📄 원본 자막 (교정 전)</summary>
+    <div id="raw" class="raw-content"></div>
+  </details>
+</div>
+
+<script>
+function setStage(text) {
+  const s = document.getElementById('stage');
+  s.style.display = text ? 'flex' : 'none';
+  if (text) document.getElementById('stageText').textContent = text;
+}
+
+function showError(msg) {
+  const e = document.getElementById('errorBox');
+  e.textContent = '❌ ' + msg;
+  e.style.display = 'block';
+}
+
+function hideError() {
+  document.getElementById('errorBox').style.display = 'none';
+}
+
+function copyText(id, btn) {
+  navigator.clipboard.writeText(document.getElementById(id).textContent);
+  const orig = btn.textContent;
+  btn.textContent = '✓ 복사됨';
+  setTimeout(() => { btn.textContent = orig; }, 1500);
+}
+
+async function run() {
+  const url = document.getElementById('urlInput').value.trim();
+  if (!url) return;
+
+  hideError();
+  ['videoBox', 'analysisBox', 'cleanedBox', 'rawBox'].forEach(id => {
+    document.getElementById(id).style.display = 'none';
+  });
+  document.getElementById('runBtn').disabled = true;
+
+  try {
+    setStage('자막 추출 중...');
+    const r1 = await fetch('/api/transcript', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ url })
+    });
+    const d1 = await r1.json();
+    if (!r1.ok) throw new Error(d1.error);
+
+    document.getElementById('thumb').src = d1.thumbnail;
+    document.getElementById('videoTitle').textContent = d1.title || '제목 없음';
+    document.getElementById('videoBox').style.display = 'flex';
+    document.getElementById('raw').textContent = d1.transcript;
+    document.getElementById('rawBox').style.display = 'block';
+
+    setStage('오타 교정 중...');
+    const r2 = await fetch('/api/ai', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ type: 'clean', text: d1.transcript })
+    });
+    const d2 = await r2.json();
+    if (!r2.ok) throw new Error(d2.error);
+    document.getElementById('cleaned').textContent = d2.result;
+    document.getElementById('cleanedBox').style.display = 'block';
+
+    setStage('떡상 요인 분석 중...');
+    const r3 = await fetch('/api/ai', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ type: 'analyze', text: d2.result })
+    });
+    const d3 = await r3.json();
+    if (!r3.ok) throw new Error(d3.error);
+    document.getElementById('analysis').textContent = d3.result;
+    document.getElementById('analysisBox').style.display = 'block';
+
+    setStage('');
+  } catch (err) {
+    setStage('');
+    showError(err.message || '오류 발생');
+  } finally {
+    document.getElementById('runBtn').disabled = false;
+  }
+}
+
+document.getElementById('urlInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') run();
+});
+</script>
+</body>
+</html>

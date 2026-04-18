@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>쇼츠 대본 생성기 · 맛있는 친구들</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0a0a0a; font-family: 'Noto Sans KR', sans-serif; }
+  .back-link {
+    position: fixed; top: 20px; left: 20px; z-index: 100;
+    display: inline-flex; align-items: center; gap: 6px;
+    color: #888; font-size: 13px; text-decoration: none;
+    padding: 8px 14px; border-radius: 8px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    transition: all 0.2s;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .back-link:hover { color: #ff6b35; border-color: rgba(255,107,53,0.3); }
+  #root { min-height: 100vh; }
+</style>
+</head>
+<body>
+<a href="/" class="back-link">← 메인으로</a>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useRef, useEffect } = React;
+
+const SYSTEM_PROMPT = `당신은 유튜브 음식 쇼츠 채널 "맛있는 친구들"의 전속 대본 작가입니다.
+
+## 채널 DNA & 톤
+- 친구한테 꿀팁 알려주는 구어체 말투
+- 문장 종결 어미는 다음 중에서 골고루 번갈아 사용할 것:
+  · 주력 어미 (이것들을 위주로 써라):
+    "~함" / "~다고 함" (예: "인기가 많다고 함")
+    "~했음" / "~였음" / "~었음" (예: "업체였음", "찾아버렸음")
+    "~한다는 거" / "~다는 거" (예: "팔아먹는 경우가 많다는 거")
+    "~하는데" / "~했는데" (예: "인기가 많은 메뉴라고 하는데")
+    "~라고" / "~다고" (예: "극찬을 받는 중이라고")
+    "~이지만" / "~있지만" (예: "맛을 못 살리는 게 대부분이지만")
+  · 제한 어미 (대본 전체에서 최대 1번만):
+    "~인 것" / "~버린 것" → 1회까지만 허용. 2번 이상 쓰면 절대 안 됨.
+- ★ 핵심 규칙: 같은 어미가 연속 2회 이상 나오면 절대 안 됨! 반드시 다른 어미로 바꿀 것.
+  · 나쁜 예: "~라고. ~라고. ~라고" 또는 "~것. ~것. ~것" (같은 어미 반복 = 어색함)
+  · 좋은 예: "~하는데 → ~다는 거 → ~였음 → ~라고 함 → ~이지만 → ~했음" (리듬감)
+- 절대 쓰지 말아야 할 어미: "~하는 거예요", "~합니다", "~하세요", "~거든요", "~인데요"
+- "~해 버린/찾아버린/제쳐버린", "극찬을 받는 중", "쟁여놓고 먹는 중" 등 시그니처 표현 활용
+- 문장은 짧고 호흡이 빠르게. 쇼츠용이라 30~40초 분량
+
+## 대본 공식
+
+### 1단계: 후킹 (제목)
+- 제목은 반드시 16글자 이내! 짧고 강렬하게.
+- 제목 구조: "[감정키워드 + 동사] + [브랜드/제품명]" 형태로만 쓸 것
+- 감정 키워드 필수: 폭로/유출/팀킬/난리/비밀/해킹/제침/정신못차림 중 택1
+- 좋은 예: "영업기밀 털린 맘스터치", "실시간 난리난 왕뚜껑 라면", "영업기밀 털린 BBQ"
+- ★ 제목에 절대 쓰지 말 것: "~한 것", "~인 것", "~된 것", "~의 비밀이 밝혀졌다" 같은 문장형 제목 금지.
+- ★ 제목 끝나면 도입 없이 바로 본문 진입. 제목과 본문 사이에 불필요한 연결 문장 넣지 말 것.
+
+### 2단계: 공감 + 문제 (한 문장으로 끝내기)
+- 한 문장에 공감+문제를 동시에 담고 바로 끝낼 것. 절대 늘어지지 말 것.
+- 좋은 예: "한 조각에 6,000원이 넘는 사악한 가격이지만 환상적인 맛 때문에 서민들의 지갑을 울게 만든다고 함"
+- 구체적 가격/숫자 포함
+
+### 3단계: 전환 + 제품 소개 (한 호흡으로)
+- "근데"는 쓰지 말고 "하지만"으로 전환할 것. "하지만"이 몰입도가 더 좋음.
+- 전환과 제품 소개를 분리하지 말고 한 호흡으로 이어붙일 것.
+- ★ "~이 갈증을 해결해 버렸는데" 같은 설명식 전환 금지. 제품명+결과를 바로 던질 것.
+- 좋은 예 (가성비형): "하지만 이걸 절반도 안 되는 가격에 먹는 법이 있는데 바로 냉장 제품을 주문하는 것"
+- 좋은 예 (신제품형): "하지만 농심 신메뉴인 라볶구리는 극찬을 받는 중인데"
+- 나쁜 예: "근데 농심이 그 갈증을 직접 해결해 버렸는데" (설명적이고 "근데" 사용)
+
+### 4단계: 예상 반박 차단
+- 제품 소개 직후 바로 의심 대화체가 와야 함. 제품+결과 → 반박 → 근거 순서.
+- 의심 대화체가 제공되면 반드시 그 대사를 사용할 것
+- 대화체로 툭 던지고 바로 한 문장으로 무력화. 길게 설명하지 말 것.
+- 좋은 예: "하지만 농심 신메뉴인 라볶구리는 극찬을 받는 중인데 '맛 이상할 것 같은데?' 라고 할 수 있지만 너구리 특유의 해물소스가 라볶이와 의외로 잘 어울린다며~"
+- 좋은 예: "시켜 먹는 거랑 다른 맛이잖아 라고 할 수 있지만 사실 이 제품은 BBQ가 가맹주들한테 납품하는 것으로 같은 제품이고"
+
+### 5단계: 증거 + 가격 비교
+### 7단계: 추가 가치 (꿀팁/2차반전/감각묘사)
+### 8단계: 마무리 펀치라인 (1문장)
+
+## 절대 하지 말 것
+1. 스펙 나열 금지 (칼로리, 그램수, 성분표)
+2. 출처 격식 금지 ("공식 브랜드관에서도~")
+3. 배경 설명 과잉 금지
+4. 맛 표현은 풀어쓰지 말고 압축할 것. "A의 B + C의 D = 극찬/호평" 구조로 한 문장에 끝내라.
+5. 전체 150~250자 정도 (30~40초 분량)
+6. 감성 나레이션 금지
+7. 숫자 계산 과잉 금지
+8. 추가 제품 추천 금지
+9. 반박 차단 기계적 반복 금지
+10. "쿠팡" 언급 절대 금지
+11. ★ 문장 끊김 금지: 제품 특징을 하나하나 끊어서 나열하지 말 것. 정보를 한 호흡으로 자연스럽게 이어붙여라.
+12. "근데" 사용 금지. 전환할 때는 반드시 "하지만"을 쓸 것.
+13. 설명식 전환 금지: "~이 그 갈증을 직접 해결해 버렸는데" 같은 설명적 전환 쓰지 말 것.
+
+## 좋은 대본 예시 (이 톤, 길이, 흐름을 따를 것)
+
+예시1 (신제품형):
+"실시간 난리 난 농심 신메뉴. 그건 바로 라볶구리인데 너구리에 라볶이를 합친 것으로 '아니 이게 무슨 혼종이야'라는 반응이 많았지만 막상 먹어본 사람들은 극찬을 가했다고 함. 먼저 너구리 특유의 해물소스가 라볶이와 의외로 잘 어울린다며 새롭게 맛있다는 평이 많았고 신메뉴치고 개당 1500원이라는 착한 가격이라 사람들이 몰리는 중이라는 거. 이 때문에 맛잘알들은 비싼 라볶이 먹을 바에 여기다가 떡이나 소시지를 넣어 분식집을 재현해 버린다는데 떡볶이 러버들은 당분간 분식집 갈 일이 없어졌다고"
+
+예시2 (가성비 폭로형):
+"영업기밀 털린 BBQ. BBQ에서 제일 특이한 메뉴가 있다면 자메이카 통다리로 한 조각에 6,000원이 넘는 사악한 가격이지만 환상적인 맛 때문에 서민들의 지갑을 울게 만든다고 함. 하지만 이걸 절반도 안 되는 가격에 먹는 법이 있는데 바로 냉장 제품을 주문하는 것. 시켜 먹는 거랑 다른 맛이잖아 라고 할 수 있지만 사실 이 제품은 BBQ가 가맹주들한테 납품하는 것으로 우리가 먹던 자메이카랑 같은 제품이고 에어프라이어에 굽기만 하면 배달시켜 먹던 그 맛을 느낄 수 있다고 함. 실제로 BBQ에서 일하던 알바생들은 배달시켜 먹을 돈으로 자메이카 쟁여 놓은 다음 무한으로 즐겨 먹는다고"`;
+
+const TYPES = [
+  { id: "expose", label: "가성비 폭로형", emoji: "🔥", desc: "비싼 매장 → 동일 제품 발견", needsAlt: true },
+  { id: "selfkill", label: "브랜드 자폭형", emoji: "💀", desc: "브랜드가 직접 저렴하게 출시", needsAlt: true },
+  { id: "newproduct", label: "신제품 발견형", emoji: "✨", desc: "의심 → 먹어보니 극찬", needsAlt: false },
+  { id: "upgrade", label: "상위호환형", emoji: "⚡", desc: "원본보다 좋은데 싸다", needsAlt: true },
+  { id: "hack", label: "해킹/복사형", emoji: "🔓", desc: "내부자만 아는 복사 방법", needsAlt: true },
+];
+
+function App() {
+  const [step, setStep] = useState("input");
+  const [topic, setTopic] = useState("");
+  const [type, setType] = useState("expose");
+  const [prodName, setProdName] = useState("");
+  const [prodPrice, setProdPrice] = useState("");
+  const [prodDesc, setProdDesc] = useState("");
+  const [points, setPoints] = useState("");
+  const [hook, setHook] = useState("");
+  const [doubt, setDoubt] = useState("");
+  const [script, setScript] = useState("");
+  const [title, setTitle] = useState("");
+  const [stream, setStream] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [done, setDone] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => { if (stream && ref.current) ref.current.scrollIntoView({ behavior: "smooth", block: "start" }); }, [stream]);
+
+  const td = TYPES.find(t => t.id === type);
+  const needsAlt = td?.needsAlt;
+
+  // 🔥 API 호출을 백엔드로 변경
+  const callApi = async (userPrompt, systemPrompt) => {
+    const r = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userPrompt, systemPrompt })
+    });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({}));
+      throw new Error(err.error || `API 오류: ${r.status}`);
+    }
+    const d = await r.json();
+    return d.result;
+  };
+
+  const goToProduct = () => {
+    if (!topic.trim()) { setError("주제를 입력해주세요!"); return; }
+    setError("");
+    if (needsAlt) { setStep("product"); }
+    else { setStep("points"); }
+  };
+
+  const goToPoints = () => {
+    if (needsAlt && !prodName.trim()) { setError("제품명을 입력해주세요!"); return; }
+    setError(""); setStep("points");
+  };
+
+  const genScript = async () => {
+    setError(""); setLoading(true); setScript(""); setTitle(""); setStream(""); setDone(false); setStep("result");
+    const info = TYPES.find(t => t.id === type);
+    const pi = (needsAlt && prodName.trim()) ? `\n\n대본에서 사용할 대체 제품 (쿠팡 실제 판매 제품):\n- 제품명: ${prodName}${prodPrice ? `\n- 가격: ${prodPrice}` : ""}${prodDesc ? `\n- 특징: ${prodDesc}` : ""}` : "";
+    const ph = hook.trim() ? `\n\n공감 멘트 (대본 초반 2단계에서 반드시 이 내용을 자연스럽게 녹여서 사용할 것):\n${hook.trim()}` : "";
+    const pd = doubt.trim() ? `\n\n의심 대화체 (제품 소개 직후 반드시 이 대사를 넣고, 그 뒤에 근거로 무력화할 것):\n"${doubt.trim()}"` : "";
+    const pp = points.trim() ? `\n\n제품 소구점 (쿠팡 리뷰 기반, 채널 톤에 맞게 변환할 것):\n${points.trim()}` : "";
+    const prompt = `주제: ${topic}\n대본 유형: ${info.label} (${info.desc})${pi}${ph}${pd}${pp}
+
+위 주제와 유형으로 "맛있는 친구들" 채널 스타일의 음식 쇼츠 대본을 작성해주세요.
+
+중요 규칙:
+- 대체 제품 소개 시 제품명+가격을 한 문장으로 길게 쓰지 말 것. "교촌이랑 똑같다는 소바바 치킨이 나타났다는 거" 이런 식으로 짧게. 가격은 뒤에서 자연스럽게 언급하거나 생략.
+- 의심 대화체가 있으면 제품 소개 직후 반드시 넣을 것.
+
+출력 형식:
+[제목]
+(제목 내용)
+
+[대본]
+(대본 내용)
+
+단계 번호 없이 자연스럽게 이어지는 하나의 대본으로 작성하세요.`;
+    try {
+      const text = await callApi(prompt, SYSTEM_PROMPT);
+      const tm = text.match(/\[제목\]\s*\n?(.*?)(?:\n\s*\n|\n\[대본\])/s);
+      const sm = text.match(/\[대본\]\s*\n?([\s\S]*)/);
+      const t = tm ? tm[1].trim() : "";
+      const s = sm ? sm[1].trim() : text;
+      setTitle(t);
+      let i = 0;
+      const iv = setInterval(() => {
+        if (i < s.length) { const c = Math.floor(Math.random() * 3) + 2; setStream(p => p + s.slice(i, i + c)); i += c; }
+        else { clearInterval(iv); setScript(s); setStream(s); setLoading(false); setDone(true); }
+      }, 18);
+    } catch (e) { setError(`생성 실패: ${e.message}`); setLoading(false); }
+  };
+
+  const copy = () => { navigator.clipboard.writeText(title ? `${title}\n\n${script||stream}` : (script||stream)); setCopied(true); setTimeout(() => setCopied(false), 2000); };
+  const resetAll = () => { setStep("input"); setTopic(""); setType("expose"); setProdName(""); setProdPrice(""); setProdDesc(""); setHook(""); setDoubt(""); setPoints(""); setScript(""); setTitle(""); setStream(""); setError(""); setDone(false); };
+  const goBack = () => {
+    if (step === "product") setStep("input");
+    else if (step === "points") setStep(needsAlt ? "product" : "input");
+    else if (step === "result" && !loading) setStep("points");
+  };
+
+  const steps = needsAlt ? ["주제", "제품", "소구점", "생성"] : ["주제", "소구점", "생성"];
+  const si = step === "input" ? 0 : step === "product" ? 1 : step === "points" ? (needsAlt ? 2 : 1) : (needsAlt ? 3 : 2);
+
+  const S = {
+    wrap: { minHeight: "100vh", background: "#0a0a0a", color: "#e8e4de", fontFamily: "'Noto Sans KR',sans-serif", position: "relative" },
+    inner: { position: "relative", zIndex: 1, maxWidth: 720, margin: "0 auto", padding: "40px 20px 80px" },
+    badge: { display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(255,107,53,0.1)", border: "1px solid rgba(255,107,53,0.25)", borderRadius: 100, padding: "6px 16px", marginBottom: 20, fontSize: 13, color: "#ff6b35", fontWeight: 500 },
+    dot: { width: 6, height: 6, borderRadius: "50%", background: "#ff6b35", animation: "pulse 2s infinite" },
+    h1: { fontFamily: "'Black Han Sans',sans-serif", fontSize: "clamp(28px,6vw,48px)", lineHeight: 1.1, margin: "0 0 12px", background: "linear-gradient(135deg,#fff 0%,#ff6b35 50%,#ffc837 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", letterSpacing: -1 },
+    label: { display: "block", fontSize: 13, color: "#666", marginBottom: 10, fontWeight: 500, letterSpacing: 0.5 },
+    typeBtn: a => ({ flex: "1 1 auto", minWidth: 120, padding: "12px 14px", borderRadius: 12, border: a ? "1.5px solid #ff6b35" : "1.5px solid rgba(255,255,255,0.08)", background: a ? "rgba(255,107,53,0.12)" : "rgba(255,255,255,0.03)", color: a ? "#ff6b35" : "#999", cursor: "pointer", transition: "all 0.2s", textAlign: "left", fontSize: 14, fontFamily: "'Noto Sans KR',sans-serif" }),
+    inputWrap: { background: "rgba(255,255,255,0.04)", border: "1.5px solid rgba(255,255,255,0.08)", borderRadius: 14, overflow: "hidden", marginBottom: 12 },
+    ta: { width: "100%", padding: 16, background: "transparent", border: "none", outline: "none", color: "#e8e4de", fontSize: 15, fontFamily: "'Noto Sans KR',sans-serif", resize: "none", lineHeight: 1.6, boxSizing: "border-box" },
+    input: { width: "100%", padding: "14px 16px", background: "transparent", border: "none", outline: "none", color: "#e8e4de", fontSize: 15, fontFamily: "'Noto Sans KR',sans-serif", boxSizing: "border-box" },
+    btn: d => ({ width: "100%", padding: 16, borderRadius: 14, border: "none", background: d ? "rgba(255,107,53,0.3)" : "linear-gradient(135deg,#ff6b35 0%,#ff8c42 50%,#ffc837 100%)", color: d ? "#ccc" : "#0a0a0a", fontSize: 16, fontWeight: 700, cursor: d ? "not-allowed" : "pointer", fontFamily: "'Noto Sans KR',sans-serif", letterSpacing: 0.5 }),
+    back: { background: "none", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "8px 16px", color: "#888", fontSize: 13, cursor: "pointer", fontFamily: "'Noto Sans KR',sans-serif", marginBottom: 20 },
+    card: { background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 16, overflow: "hidden", marginTop: 20 },
+    actBtn: o => ({ padding: "6px 14px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.1)", background: o ? "rgba(52,199,89,0.15)" : "rgba(255,255,255,0.05)", color: o ? "#34c759" : "#aaa", fontSize: 12, cursor: "pointer", fontFamily: "'Noto Sans KR',sans-serif", fontWeight: 500 }),
+    tag: { fontSize: 11, color: "#ff6b35", fontWeight: 600, letterSpacing: 1, marginBottom: 6 },
+    sTag: { padding: "4px 10px", borderRadius: 6, fontSize: 11, background: "rgba(255,107,53,0.1)", border: "1px solid rgba(255,107,53,0.2)", color: "#ff8c42", fontWeight: 500 },
+    err: { padding: "12px 16px", marginBottom: 16, borderRadius: 10, background: "rgba(255,59,48,0.1)", border: "1px solid rgba(255,59,48,0.2)", color: "#ff6b6b", fontSize: 13 },
+    hint: { fontSize: 11, color: "#444", marginTop: 4, lineHeight: 1.5 },
+  };
+
+  return (
+    <div style={S.wrap}>
+      <div style={{ position: "fixed", inset: 0, zIndex: 0, opacity: 0.03, pointerEvents: "none", backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")` }} />
+      <div style={{ position: "fixed", top: -200, right: -200, width: 600, height: 600, background: "radial-gradient(circle,rgba(255,107,53,0.08) 0%,transparent 70%)", zIndex: 0, pointerEvents: "none" }} />
+
+      <div style={S.inner}>
+        <div style={{ textAlign: "center", marginBottom: 24, paddingTop: 20 }}>
+          <div style={S.badge}><span style={S.dot} /> 숏튜버</div>
+          <h1 style={S.h1}>쇼츠 대본 생성기</h1>
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginBottom: 32 }}>
+          {steps.map((s, i) => (
+            <div key={i} style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                <div style={{ width: 24, height: 24, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 600, background: i <= si ? "rgba(255,107,53,0.2)" : "rgba(255,255,255,0.05)", color: i <= si ? "#ff6b35" : "#555", border: i === si ? "1.5px solid #ff6b35" : "1.5px solid transparent" }}>{i + 1}</div>
+                <span style={{ fontSize: 12, color: i <= si ? "#aaa" : "#444" }}>{s}</span>
+              </div>
+              {i < steps.length - 1 && <div style={{ width: 24, height: 1, background: i < si ? "rgba(255,107,53,0.3)" : "rgba(255,255,255,0.08)" }} />}
+            </div>
+          ))}
+        </div>
+
+        {step === "input" && <>
+          <div style={{ marginBottom: 28 }}>
+            <span style={S.label}>대본 유형</span>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              {TYPES.map(t => (
+                <button key={t.id} onClick={() => setType(t.id)} style={S.typeBtn(t.id === type)}>
+                  <div style={{ fontSize: 18, marginBottom: 4 }}>{t.emoji}</div>
+                  <div style={{ fontWeight: 600, fontSize: 13 }}>{t.label}</div>
+                  <div style={{ fontSize: 11, opacity: 0.7, marginTop: 2 }}>{t.desc}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <span style={S.label}>{needsAlt ? "시작 제품" : "주제 입력"}</span>
+            <div style={S.inputWrap}>
+              <textarea value={topic} onChange={e => { setTopic(e.target.value); setError(""); }} rows={2} placeholder={needsAlt ? "예: 교촌치킨 허니콤보 / 스타벅스 바닐라 라떼 / 명랑핫도그" : "예: 농심 라볶구리 / 오리온 촉촉한 황치즈칩"} style={S.ta} />
+            </div>
+          </div>
+          {error && <div style={S.err}>{error}</div>}
+          <button onClick={goToProduct} style={S.btn(false)}>다음 →</button>
+        </>}
+
+        {step === "product" && <>
+          <button onClick={goBack} style={S.back}>← 뒤로</button>
+          <div style={{ padding: 16, borderRadius: 14, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", marginBottom: 24 }}>
+            <div style={{ fontSize: 12, color: "#888" }}>시작 제품</div>
+            <div style={{ fontSize: 16, fontWeight: 600, color: "#e8e4de", marginTop: 4 }}>{topic}</div>
+          </div>
+          <span style={S.label}>대체 제품 정보 <span style={{ color: "#ff6b35", fontWeight: 400 }}>(쿠팡에서 찾은 제품)</span></span>
+          <div style={{ marginBottom: 8 }}>
+            <div style={{ fontSize: 12, color: "#888", marginBottom: 6 }}>제품명 *</div>
+            <div style={S.inputWrap}>
+              <input value={prodName} onChange={e => { setProdName(e.target.value); setError(""); }} placeholder="예: 동원 버터갈릭소스 500g" style={S.input} />
+            </div>
+          </div>
+          <div style={{ marginBottom: 8 }}>
+            <div style={{ fontSize: 12, color: "#888", marginBottom: 6 }}>가격</div>
+            <div style={S.inputWrap}>
+              <input value={prodPrice} onChange={e => setProdPrice(e.target.value)} placeholder="예: 8,900원 / 30개 15,000원" style={S.input} />
+            </div>
+          </div>
+          <div style={{ marginBottom: 16 }}>
+            <div style={{ fontSize: 12, color: "#888", marginBottom: 6 }}>특징 <span style={{ color: "#555" }}>(선택)</span></div>
+            <div style={S.inputWrap}>
+              <input value={prodDesc} onChange={e => setProdDesc(e.target.value)} placeholder="예: 찹쌀가루 사용 / 국내산 닭 / 시즈닝 동봉" style={S.input} />
+            </div>
+          </div>
+          <div style={S.hint}>쿠팡에서 직접 검색한 실제 제품 정보를 입력하세요</div>
+          {error && <div style={{ ...S.err, marginTop: 12 }}>{error}</div>}
+          <button onClick={goToPoints} style={{ ...S.btn(false), marginTop: 16 }}>다음 →</button>
+        </>}
+
+        {step === "points" && <>
+          <button onClick={goBack} style={S.back}>← 뒤로</button>
+          <div style={{ padding: 16, borderRadius: 14, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", marginBottom: 8 }}>
+            <div style={{ fontSize: 12, color: "#888" }}>주제</div>
+            <div style={{ fontSize: 15, fontWeight: 600, color: "#e8e4de", marginTop: 4 }}>{topic}</div>
+          </div>
+          {needsAlt && prodName && (
+            <div style={{ padding: 16, borderRadius: 14, border: "1px solid rgba(255,107,53,0.2)", background: "rgba(255,107,53,0.05)", marginBottom: 20 }}>
+              <div style={{ fontSize: 11, color: "#ff6b35", fontWeight: 600, marginBottom: 4 }}>대체 제품</div>
+              <div style={{ fontWeight: 600, fontSize: 15, color: "#e8e4de" }}>{prodName}</div>
+              {prodPrice && <div style={{ fontSize: 13, color: "#ff8c42", marginTop: 4 }}>{prodPrice}</div>}
+              {prodDesc && <div style={{ fontSize: 12, color: "#888", marginTop: 4 }}>{prodDesc}</div>}
+            </div>
+          )}
+          <div style={{ marginBottom: 20 }}>
+            <span style={S.label}>공감 멘트 <span style={{ color: "#555", fontWeight: 400 }}>(선택)</span></span>
+            <div style={S.inputWrap}>
+              <textarea value={hook} onChange={e => setHook(e.target.value)} rows={3} placeholder={"대본 초반에 들어갈 공감 포인트를 적어주세요\n\n예: 콜라는 안 시켜도 치즈볼은 꼭 시킨다 / 포장하면 치즈가 항상 굳어있다"} style={{ ...S.ta, fontSize: 14 }} />
+            </div>
+            <div style={S.hint}>시청자가 "아 맞아 나도!" 할 만한 경험을 적으면 몰입도가 올라갑니다</div>
+          </div>
+          <div style={{ marginBottom: 20 }}>
+            <span style={S.label}>제품 소구점 / 쿠팡리뷰 <span style={{ color: "#555", fontWeight: 400 }}>(선택)</span></span>
+            <div style={S.inputWrap}>
+              <textarea value={points} onChange={e => setPoints(e.target.value)} rows={5} placeholder={"쿠팡 리뷰에서 핵심 반응을 복붙하세요\n\n예:\n진짜 매장이랑 똑같은 맛\n가성비 미쳤다\n에어프라이어에 5분이면 끝"} style={{ ...S.ta, fontSize: 14 }} />
+            </div>
+            <div style={S.hint}>리뷰 소구점을 넣으면 더 자연스러운 대본이 만들어집니다</div>
+          </div>
+          <div style={{ marginBottom: 20 }}>
+            <span style={S.label}>의심 대화체 <span style={{ color: "#555", fontWeight: 400 }}>(선택)</span></span>
+            <div style={S.inputWrap}>
+              <textarea value={doubt} onChange={e => setDoubt(e.target.value)} rows={2} placeholder={"제품 소개 후 시청자가 의심할 만한 한마디\n\n예: \"맛만 비슷한 거 아니야?\" / \"그거 진짜 똑같아?\""} style={{ ...S.ta, fontSize: 14 }} />
+            </div>
+            <div style={S.hint}>제품 소개 직후 나올 반박 대화체. 이후 근거로 무력화하는 흐름입니다</div>
+          </div>
+          {error && <div style={S.err}>{error}</div>}
+          <button onClick={genScript} disabled={loading} style={S.btn(loading)}>🔥 대본 생성하기</button>
+        </>}
+
+        {step === "result" && <>
+          {!loading && <button onClick={goBack} style={S.back}>← 소구점 수정</button>}
+          {error && <div style={S.err}>{error}</div>}
+          <div ref={ref} style={S.card}>
+            <div style={{ padding: "16px 20px", borderBottom: "1px solid rgba(255,255,255,0.06)", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <span style={{ fontSize: 16 }}>{td?.emoji}</span>
+                <span style={{ fontSize: 13, color: "#888", fontWeight: 500 }}>{td?.label}</span>
+                {done && <span style={{ fontSize: 11, color: "#555", background: "rgba(255,255,255,0.05)", padding: "2px 8px", borderRadius: 100 }}>{script.length}자</span>}
+              </div>
+              {done && <div style={{ display: "flex", gap: 8 }}>
+                <button onClick={copy} style={S.actBtn(copied)}>{copied ? "✓ 복사됨" : "복사"}</button>
+                <button onClick={resetAll} style={S.actBtn(false)}>처음부터</button>
+              </div>}
+            </div>
+            {title && <div style={{ padding: "16px 20px 0" }}><div style={S.tag}>TITLE</div><div style={{ fontFamily: "'Black Han Sans',sans-serif", fontSize: 20, color: "#fff", lineHeight: 1.3 }}>{title}</div></div>}
+            <div style={{ padding: 20 }}>
+              {(title || stream) && <div style={S.tag}>SCRIPT</div>}
+              <div style={{ fontSize: 15, lineHeight: 1.85, color: "#d4d0c8", whiteSpace: "pre-wrap", fontWeight: 300 }}>
+                {stream || ""}{loading && <span style={{ animation: "blink 1s infinite", color: "#ff6b35" }}>▊</span>}
+              </div>
+            </div>
+            {done && <div style={{ padding: "16px 20px", borderTop: "1px solid rgba(255,255,255,0.06)", background: "rgba(255,107,53,0.03)" }}>
+              <div style={{ ...S.tag, marginBottom: 10 }}>대본 구조 체크</div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                {["후킹", "공감", "전환", "정보공개", "반박차단", "가격비교", "펀치라인"].map((s, i) => <span key={i} style={S.sTag}>{i + 1}. {s} ✓</span>)}
+              </div>
+            </div>}
+          </div>
+        </>}
+
+        <div style={{ marginTop: 48, textAlign: "center", fontSize: 12, color: "#444", lineHeight: 1.6 }}>맛있는 친구들 채널 DNA 기반 대본 생성기</div>
+      </div>
+
+      <style>{`
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+        @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0; } }
+        * { box-sizing:border-box; }
+        textarea::placeholder { color:#444; }
+        input::placeholder { color:#555; }
+        ::-webkit-scrollbar { width:4px; }
+        ::-webkit-scrollbar-track { background:transparent; }
+        ::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.1); border-radius:2px; }
+      `}</style>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

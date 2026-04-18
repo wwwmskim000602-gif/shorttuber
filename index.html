@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>맛있는 친구들 · 크리에이터 툴</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard Variable', system-ui, sans-serif;
+    background: #0a0a0a;
+    color: #e8e4de;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+  .noise {
+    position: fixed; inset: 0; opacity: 0.03; pointer-events: none; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .glow1 {
+    position: fixed; top: -200px; right: -200px; width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(255,107,53,0.1) 0%, transparent 70%);
+    z-index: 0; pointer-events: none;
+  }
+  .glow2 {
+    position: fixed; bottom: -200px; left: -200px; width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(220,38,38,0.08) 0%, transparent 70%);
+    z-index: 0; pointer-events: none;
+  }
+  .container {
+    position: relative; z-index: 1;
+    max-width: 900px; margin: 0 auto;
+    padding: 80px 24px;
+  }
+  header { text-align: center; margin-bottom: 64px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,107,53,0.1);
+    border: 1px solid rgba(255,107,53,0.25);
+    border-radius: 100px; padding: 6px 16px; margin-bottom: 24px;
+    font-size: 13px; color: #ff6b35; font-weight: 500;
+  }
+  .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #ff6b35; animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  h1 {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(40px, 8vw, 72px);
+    line-height: 1; margin-bottom: 16px;
+    background: linear-gradient(135deg, #fff 0%, #ff6b35 50%, #ffc837 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -2px;
+  }
+  .sub {
+    font-size: 17px; color: #888;
+    max-width: 500px; margin: 0 auto; line-height: 1.6;
+  }
+  .tools {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+  }
+  .tool {
+    position: relative;
+    background: rgba(255,255,255,0.03);
+    border: 1.5px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 32px;
+    text-decoration: none; color: inherit;
+    transition: all 0.3s;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .tool::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent 0%, rgba(255,107,53,0.05) 100%);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .tool:hover {
+    border-color: rgba(255,107,53,0.4);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px -20px rgba(255,107,53,0.3);
+  }
+  .tool:hover::before { opacity: 1; }
+  .tool-icon {
+    width: 56px; height: 56px;
+    background: rgba(255,107,53,0.12);
+    border: 1px solid rgba(255,107,53,0.25);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; margin-bottom: 20px;
+    position: relative; z-index: 1;
+  }
+  .tool-tag {
+    display: inline-block;
+    font-size: 11px; font-weight: 600; letter-spacing: 2px;
+    color: #ff6b35; text-transform: uppercase;
+    margin-bottom: 8px;
+    position: relative; z-index: 1;
+  }
+  .tool h2 {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 28px; margin-bottom: 12px;
+    color: #fff; position: relative; z-index: 1;
+    letter-spacing: -0.5px;
+  }
+  .tool p {
+    font-size: 14px; line-height: 1.6; color: #888;
+    margin-bottom: 20px; position: relative; z-index: 1;
+  }
+  .tool-arrow {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: #ff6b35; font-size: 14px; font-weight: 600;
+    position: relative; z-index: 1;
+    transition: gap 0.3s;
+  }
+  .tool:hover .tool-arrow { gap: 10px; }
+  footer {
+    margin-top: 80px; padding-top: 32px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    text-align: center; font-size: 12px; color: #444;
+    font-family: ui-monospace, monospace;
+  }
+  @media (max-width: 600px) {
+    .container { padding: 48px 16px; }
+    .tool { padding: 24px; }
+    .tool h2 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div class="glow1"></div>
+<div class="glow2"></div>
+
+<div class="container">
+  <header>
+    <div class="badge"><span class="dot"></span> 맛있는 친구들 · 크리에이터 툴</div>
+    <h1>CREATOR KIT</h1>
+    <p class="sub">쇼츠 채널 운영에 필요한 도구 모음.<br>분석하고, 생성하고, 떡상하세요.</p>
+  </header>
+
+  <div class="tools">
+    <a href="/analyzer.html" class="tool">
+      <div class="tool-icon">📈</div>
+      <div class="tool-tag">analyzer</div>
+      <h2>떡상 분석기</h2>
+      <p>유튜브 링크 넣으면 대본 추출 + 왜 떡상했는지 자동 분석.<br>다른 크리에이터의 떡상 공식을 뜯어봅니다.</p>
+      <span class="tool-arrow">분석하러 가기 →</span>
+    </a>
+
+    <a href="/generator.html" class="tool">
+      <div class="tool-icon">🔥</div>
+      <div class="tool-tag">generator</div>
+      <h2>쇼츠 대본 생성기</h2>
+      <p>맛있는 친구들 DNA로 학습된 대본 생성기.<br>주제만 넣으면 바로 쓸 수 있는 쇼츠 대본이 뚝딱.</p>
+      <span class="tool-arrow">생성하러 가기 →</span>
+    </a>
+  </div>
+
+  <footer>made for 맛있는 친구들</footer>
+</div>
+</body>
+</html>
